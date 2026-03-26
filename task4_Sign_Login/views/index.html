@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Auth Test - Port 5000</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        .box { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; max-width: 500px; }
+        input { display: block; margin-bottom: 10px; width: 100%; padding: 8px; }
+        button { padding: 10px 20px; cursor: pointer; margin-right: 5px; }
+        #status { font-weight: bold; margin-top: 10px; }
+        .token-view { 
+            word-break: break-all; 
+            background: #f4f4f4; 
+            padding: 10px; 
+            font-size: 0.8rem; 
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Simple Auth Test (Task 4 - Port 5000)</h1>
+
+    <div class="box">
+        <h3>Login</h3>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="login()">Login</button>
+    </div>
+
+    <div class="box">
+        <h3>Check Auth</h3>
+        <button onclick="checkProfile()">Get Profile Info</button>
+        <button onclick="logout()">Logout</button>
+        <div id="profile-info"></div>
+    </div>
+
+    <div class="box">
+        <h3>Token stored in UI (localStorage)</h3>
+        <div id="token-display" class="token-view">Chưa có token</div>
+    </div>
+
+    <div id="status"></div>
+
+    <script>
+        // Mặc định cho UI là port 5000
+        const API_URL = "http://localhost:5000";
+
+        // Hiển thị token hiện tại nếu có
+        window.onload = () => {
+            const savedToken = localStorage.getItem('token');
+            if (savedToken) {
+                document.getElementById('token-display').innerText = savedToken;
+            }
+        };
+
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const status = document.getElementById('status');
+
+            try {
+                const res = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password }),
+                    credentials: 'include'
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    status.style.color = 'green';
+                    status.innerText = 'Login thành công!';
+                    
+                    // Lưu token vào UI (localStorage) theo yêu cầu
+                    if (data.token) {
+                        localStorage.setItem('token', data.token);
+                        document.getElementById('token-display').innerText = data.token;
+                    }
+                    console.log('Login Response:', data);
+                } else {
+                    status.style.color = 'red';
+                    status.innerText = 'Lỗi: ' + (data.error || 'Login thất bại');
+                }
+            } catch (err) {
+                status.innerText = 'Lỗi kết nối server.';
+            }
+        }
+
+        async function checkProfile() {
+            const profileDiv = document.getElementById('profile-info');
+            const token = localStorage.getItem('token');
+            
+            try {
+                // Gửi Token trong Header Authorization (LocalStorage)
+                const res = await fetch(`${API_URL}/profile`, {
+                    headers: {
+                        'Authorization': token ? `Bearer ${token}` : ''
+                    }
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    profileDiv.innerHTML = `<pre>${JSON.stringify(data.user, null, 2)}</pre>`;
+                } else {
+                    profileDiv.innerText = 'Chưa đăng nhập hoặc Token hết hạn.';
+                }
+            } catch (err) {
+                profileDiv.innerText = 'Lỗi gọi API.';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            location.reload();
+        }
+    </script>
+</body>
+</html>
