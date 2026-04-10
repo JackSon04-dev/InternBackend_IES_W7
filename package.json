@@ -4,11 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev:1": "tsx watch task1_HelloWord/index.ts",
-    "dev:2": "nodemon --exec tsx task2_TodoList/index.ts",
-    "dev:3": "nodemon --exec tsx task3_ToDoListWithDB/index.ts",
-    "dev:4": "nodemon --exec tsx task4_Sign_Login/index.ts",
-    "dev:5": "nodemon --exec tsx task5_MiniSearch_API/index.ts",
+    "dev": "nodemon index.ts",
     "build": "tsc"
   },
   "keywords": [],
@@ -20,9 +16,11 @@
     "communities": "^0.0.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
+    "dotenv": "^17.4.1",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.3.3"
+    "mongoose": "^9.3.3",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
